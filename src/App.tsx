@@ -540,7 +540,7 @@ function ArtistsPage() {
     >
       <div className="hero-actions">
         <ButtonLink path="/contact">Enquire about artists</ButtonLink>
-        <a className="button-link button-link--secondary" href="https://artist-catalogue-drimel-deploy.vercel.app/" target="_blank" rel="noreferrer">Join the artist network <ArrowUpRight size={16} /></a>
+        <a className="button-link button-link--secondary" href="https://artists.drimelproductions.com/" target="_blank" rel="noreferrer">Join the artist network <ArrowUpRight size={16} /></a>
       </div>
     </Hero>
 
