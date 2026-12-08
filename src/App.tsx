@@ -328,7 +328,7 @@ function ButtonLink({ children, path, secondary = false }: { children: ReactNode
   return <button className={`button-link ${secondary ? 'button-link--secondary' : ''}`} onClick={() => navigate(path)}>{children}{!secondary && <ArrowRight size={16} />}</button>;
 }
 
-function Hero({ children, eyebrow, title, text, image = false }: { children?: ReactNode; eyebrow: string; title: string; text?: string; image?: boolean }) {
+function Hero({ children, eyebrow, title, text, image = false }: { children?: ReactNode; eyebrow: string; title: ReactNode; text?: string; image?: boolean }) {
   return <section className={`page-hero ${image ? 'page-hero--image' : ''}`} style={image ? { backgroundImage: `url(${orchestraImage})` } : undefined}><div className="page-hero__inner"><span className="eyebrow reveal reveal--one">{eyebrow}</span><h1 className="reveal reveal--two">{title}</h1>{text && <p className="hero-copy reveal reveal--three">{text}</p>}{children}</div>{image && <div className="hero-scroll"><span>Scroll to listen</span><Waveform compact /></div>}</section>;
 }
 
