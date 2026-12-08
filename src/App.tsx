@@ -30,6 +30,7 @@ const navItems = [
   { label: 'Home', path: '/' },
   { label: 'About', path: '/about' },
   { label: 'Work', path: '/work' },
+  { label: 'Artists', path: '/artists' },
   { label: 'Services', path: '/services' },
   { label: 'Contact', path: '/contact' },
 ];
@@ -75,6 +76,7 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   '/': { title: 'D’Rimél Productions | Music Production, Composition & Orchestration', description: 'D’Rimél Productions is a professional music production house specializing in music composition, production, orchestration, background scores, film and theatre music, recording, mixing and cinematic soundscapes.' },
   '/about': { title: 'About D’Rimél Productions | Music & Orchestration', description: 'Discover the creative house and musical philosophy behind D’Rimél Productions.' },
   '/work': { title: 'Works | D’Rimél Productions', description: 'Listen to selected music from D’Rimél Productions for listening, storytelling and visual imagination.' },
+  '/artists': { title: 'Artist Catalogue | D’Rimél Productions', description: 'Discover musicians, vocalists, instrumentalists and creative talent connected with D’Rimél Productions. Enquire about artists for corporate events, live performances and brand experiences.' },
   '/services': { title: 'Music Production Services | D’Rimél Productions', description: 'Composition, production, orchestration, scoring, recording, mixing and sound design.' },
   '/contact': { title: 'Contact D’Rimél Productions', description: 'Start a project with D’Rimél Productions.' },
 };
@@ -521,6 +523,74 @@ function WorkPage() {
   return <><Hero eyebrow="The catalogue" title="Selected works" text="Music created for listening, storytelling and visual imagination." /><section className="works-section content-shell"><div className="works-intro"><span className="eyebrow">Listen in full</span><p>Pieces from the D’Rimél catalogue, presented through Spotify.</p></div><div className="works-grid">{tracks.map((id, index) => <SpotifyTrackEmbed key={id} id={id} index={index} />)}</div></section></>;
 }
 
+
+function ArtistsPage() {
+  const disciplines = [
+    { number: '01', title: 'Instrumentalists', text: 'Musicians across piano, strings, guitar, woodwind, brass and percussion.' },
+    { number: '02', title: 'Vocalists', text: 'Singers and vocal performers for live, studio and event-led projects.' },
+    { number: '03', title: 'Ensembles & Bands', text: 'Curated musical groups and live formats for audiences and occasions.' },
+    { number: '04', title: 'Composers & Producers', text: 'Creative collaborators for original music, arrangements and recorded productions.' },
+  ];
+
+  return <>
+    <Hero
+      eyebrow="The D’Rimèl artist network"
+      title={<>The people<br /><em>behind the sound.</em></>}
+      text="A considered network of musical talent for performances, productions and experiences that deserve a distinct sound."
+    >
+      <div className="hero-actions">
+        <ButtonLink path="/contact">Enquire about artists</ButtonLink>
+        <a className="button-link button-link--secondary" href="https://artist-catalogue-drimel-deploy.vercel.app/" target="_blank" rel="noreferrer">Join the artist network <ArrowUpRight size={16} /></a>
+      </div>
+    </Hero>
+
+    <section className="artists-intro content-shell">
+      <div>
+        <span className="eyebrow">A curated network</span>
+        <h2>Talent for<br /><em>every kind of stage.</em></h2>
+      </div>
+      <div className="artists-intro__copy">
+        <p>From individual instrumentalists and vocalists to ensembles and music creators, D’Rimèl connects project teams with musical talent for corporate events, hospitality, brand experiences, private functions and creative productions.</p>
+        <p>Share your brief with us. We’ll discuss the right format, artist availability and requirements for your event or project.</p>
+      </div>
+    </section>
+
+    <section className="artists-disciplines content-shell">
+      <SectionHeading eyebrow="Explore the network" title="A range of musical voices." text="Browse the broad disciplines represented across our artist network." />
+      <div className="artist-discipline-grid">
+        {disciplines.map((item) => <article className="artist-discipline-card" key={item.number}>
+          <span className="service-number">{item.number}</span>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+          <ArrowUpRight size={19} className="service-arrow" />
+        </article>)}
+      </div>
+    </section>
+
+    <section className="artist-roster content-shell">
+      <div className="artist-roster__panel">
+        <span className="eyebrow">Artist catalogue</span>
+        <h2>Meet our<br /><em>featured artists.</em></h2>
+        <p>Artist profiles are added to this public catalogue after review and approval. For current artist recommendations, availability and corporate booking enquiries, contact our team directly.</p>
+        <ButtonLink path="/contact">Request the artist catalogue</ButtonLink>
+      </div>
+      <div className="artist-roster__note">
+        <Music2 size={34} strokeWidth={1} />
+        <span>Curated talent. Thoughtful collaborations. Memorable performances.</span>
+      </div>
+    </section>
+
+    <section className="closing-cta">
+      <div>
+        <span className="eyebrow">Corporate & event bookings</span>
+        <h2>Let's find the<br /><em>right sound.</em></h2>
+        <p>Tell us about your audience, venue and occasion. We’ll take it from there.</p>
+        <ButtonLink path="/contact">Discuss an artist booking</ButtonLink>
+      </div>
+    </section>
+  </>;
+}
+
 function ServicesPage() {
   return <><Hero eyebrow="What we make" title="Music, composed with purpose." text="From the first musical idea to the final master, every detail is shaped around feeling, narrative and sound." /><section className="services-section content-shell">{services.map(({ number, title, text, icon: Icon }) => <article className="service-row" key={title}><span className="service-number">{number}</span><Icon className="service-icon" size={27} strokeWidth={1.1} /><h2>{title}</h2><p>{text}</p><ArrowUpRight className="service-arrow" size={21} /></article>)}</section><section className="services-cta content-shell"><span className="eyebrow">Have a brief?</span><h2>Let's find the<br /><em>right frequency.</em></h2><ButtonLink path="/contact">Start a conversation</ButtonLink></section></>;
 }
@@ -690,7 +760,7 @@ function App() {
     if (!description) { description = document.createElement('meta'); description.setAttribute('name', 'description'); document.head.appendChild(description); }
     description.setAttribute('content', meta.description);
   }, [route]);
-  const page = route === '/about' ? <AboutPage /> : route === '/work' ? <WorkPage /> : route === '/services' ? <ServicesPage /> : route === '/contact' ? <ContactPage /> : <HomePage />;
+  const page = route === '/about' ? <AboutPage /> : route === '/work' ? <WorkPage /> : route === '/artists' ? <ArtistsPage /> : route === '/services' ? <ServicesPage /> : route === '/contact' ? <ContactPage /> : <HomePage />;
   return <div className="app-shell"><Header route={route} /><PageTransition route={route}>{page}</PageTransition><Footer /></div>;
 }
 
