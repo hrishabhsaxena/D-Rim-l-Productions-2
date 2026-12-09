@@ -115,3 +115,30 @@ em { font-style: italic; color: #dbc79e; }
   .artist-discipline-card { min-height: 210px; padding: 25px 22px; }
   .artist-roster__note { min-height: 240px; padding: 30px; }
 }
+
+
+/* Approved public artist catalogue */
+.artist-roster { padding-top: 90px; padding-bottom: 155px; display: block; }
+.artist-roster__heading { max-width: 650px; margin-bottom: 42px; }
+.artist-roster__heading h2 { margin: 18px 0; }
+.artist-roster__heading p { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 540px; }
+.artist-roster__state, .artist-roster__empty { border: 1px solid var(--line); background: var(--panel); padding: clamp(26px, 4vw, 46px); color: var(--muted); }
+.artist-roster__state--error { color: #d9a5a5; }
+.artist-roster__empty { display: flex; align-items: flex-start; gap: 24px; color: var(--gold-light); }
+.artist-roster__empty h3 { color: var(--text); font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 500; margin-bottom: 10px; }
+.artist-roster__empty p { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 580px; margin-bottom: 22px; }
+.artist-profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.artist-profile-card { border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.artist-profile-card__image, .artist-profile-card__placeholder { width: 100%; height: 240px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, rgba(186,150,96,.14), transparent 65%); color: var(--gold-light); }
+.artist-profile-card__body { padding: 26px; }
+.artist-profile-card__body h3 { font-family: 'Cormorant Garamond', serif; font-size: 2rem; line-height: 1.08; font-weight: 500; margin: 10px 0 8px; color: var(--text); }
+.artist-profile-card__body .eyebrow { font-size: 10px; letter-spacing: .12em; }
+.artist-profile-card__location, .artist-profile-card__experience, .artist-profile-card__instruments { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 6px; }
+.artist-profile-card__bio { color: var(--muted); font-size: 13px; line-height: 1.85; margin-top: 17px; white-space: pre-line; }
+.artist-profile-card__tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.artist-profile-card__tags span { border: 1px solid var(--line); color: var(--gold-light); padding: 5px 9px; font-size: 10px; letter-spacing: .04em; }
+.artist-profile-card__links { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.artist-profile-card__links a { display: inline-flex; align-items: center; gap: 5px; color: var(--gold-light); font-size: 11px; text-decoration: none; }
+.artist-profile-card__links a:hover { color: var(--text); }
+@media (max-width: 900px) { .artist-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .artist-profile-grid { grid-template-columns: 1fr; } .artist-profile-card__image, .artist-profile-card__placeholder { height: 220px; } .artist-roster__empty { flex-direction: column; } }
