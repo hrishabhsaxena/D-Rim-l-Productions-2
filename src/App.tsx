@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createClient } from '@supabase/supabase-js';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -524,6 +525,12 @@ function WorkPage() {
 }
 
 
+const publicSupabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+
+type PublicArtist = { id: string; stage_name?: string | null; primary_instrument?: string | null; creative_role?: string | null; other_roles?: string | null; other_instruments?: string | null; genres?: string[] | null; city?: string | null; state?: string | null; country?: string | null; experience_years?: number | null; bio?: string | null; portfolio_links?: string | null; website?: string | null; social_media_link?: string | null; stage_cover_url?: string | null; };
+
+function publicArtistLinks(value?: string | null) { return value ? value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean) : []; }
+
 function ArtistsPage() {
   const disciplines = [
     { number: '01', title: 'Instrumentalists', text: 'Musicians across piano, strings, guitar, woodwind, brass and percussion.' },
@@ -531,66 +538,51 @@ function ArtistsPage() {
     { number: '03', title: 'Ensembles & Bands', text: 'Curated musical groups and live formats for audiences and occasions.' },
     { number: '04', title: 'Composers & Producers', text: 'Creative collaborators for original music, arrangements and recorded productions.' },
   ];
-
+  const [artists, setArtists] = useState<PublicArtist[]>([]);
+  const [artistsLoading, setArtistsLoading] = useState(true);
+  const [artistsError, setArtistsError] = useState('');
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setArtistsLoading(true); setArtistsError('');
+      const { data, error } = await publicSupabase.from('published_artists').select('*').order('stage_name', { ascending: true });
+      if (!active) return;
+      if (error) { setArtistsError('The artist catalogue is temporarily unavailable. Please contact D’Rimèl Productions for recommendations.'); setArtists([]); }
+      else { setArtists((data || []) as PublicArtist[]); }
+      setArtistsLoading(false);
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
   return <>
-    <Hero
-      eyebrow="The D’Rimèl artist network"
-      title={<>The people<br /><em>behind the sound.</em></>}
-      text="A considered network of musical talent for performances, productions and experiences that deserve a distinct sound."
-    >
-      <div className="hero-actions">
-        <ButtonLink path="/contact">Enquire about artists</ButtonLink>
-        <a className="button-link button-link--secondary" href="https://artists.drimelproductions.com/" target="_blank" rel="noreferrer">Join the artist network <ArrowUpRight size={16} /></a>
-      </div>
+    <Hero eyebrow="The D’Rimèl artist network" title={<>The people<br /><em>behind the sound.</em></>} text="A considered network of musical talent for performances, productions and experiences that deserve a distinct sound.">
+      <div className="hero-actions"><ButtonLink path="/contact">Enquire about artists</ButtonLink><a className="button-link button-link--secondary" href="https://artists.drimelproductions.com/" target="_blank" rel="noreferrer">Join the artist network <ArrowUpRight size={16} /></a></div>
     </Hero>
-
-    <section className="artists-intro content-shell">
-      <div>
-        <span className="eyebrow">A curated network</span>
-        <h2>Talent for<br /><em>every kind of stage.</em></h2>
-      </div>
-      <div className="artists-intro__copy">
-        <p>From individual instrumentalists and vocalists to ensembles and music creators, D’Rimèl connects project teams with musical talent for corporate events, hospitality, brand experiences, private functions and creative productions.</p>
-        <p>Share your brief with us. We’ll discuss the right format, artist availability and requirements for your event or project.</p>
-      </div>
-    </section>
-
-    <section className="artists-disciplines content-shell">
-      <SectionHeading eyebrow="Explore the network" title="A range of musical voices." text="Browse the broad disciplines represented across our artist network." />
-      <div className="artist-discipline-grid">
-        {disciplines.map((item) => <article className="artist-discipline-card" key={item.number}>
-          <span className="service-number">{item.number}</span>
-          <h3>{item.title}</h3>
-          <p>{item.text}</p>
-          <ArrowUpRight size={19} className="service-arrow" />
-        </article>)}
-      </div>
-    </section>
-
+    <section className="artists-intro content-shell"><div><span className="eyebrow">A curated network</span><h2>Talent for<br /><em>every kind of stage.</em></h2></div><div className="artists-intro__copy"><p>From individual instrumentalists and vocalists to ensembles and music creators, D’Rimèl connects project teams with musical talent for corporate events, hospitality, brand experiences, private functions and creative productions.</p><p>Share your brief with us. We’ll discuss the right format, artist availability and requirements for your event or project.</p></div></section>
+    <section className="artists-disciplines content-shell"><SectionHeading eyebrow="Explore the network" title="A range of musical voices." text="Browse the broad disciplines represented across our artist network." /><div className="artist-discipline-grid">{disciplines.map((item) => <article className="artist-discipline-card" key={item.number}><span className="service-number">{item.number}</span><h3>{item.title}</h3><p>{item.text}</p><ArrowUpRight size={19} className="service-arrow" /></article>)}</div></section>
     <section className="artist-roster content-shell">
-      <div className="artist-roster__panel">
-        <span className="eyebrow">Artist catalogue</span>
-        <h2>Meet our<br /><em>featured artists.</em></h2>
-        <p>Artist profiles are added to this public catalogue after review and approval. For current artist recommendations, availability and corporate booking enquiries, contact our team directly.</p>
-        <ButtonLink path="/contact">Request the artist catalogue</ButtonLink>
-      </div>
-      <div className="artist-roster__note">
-        <Music2 size={34} strokeWidth={1} />
-        <span>Curated talent. Thoughtful collaborations. Memorable performances.</span>
-      </div>
+      <div className="artist-roster__heading"><span className="eyebrow">Artist catalogue</span><h2>Meet our<br /><em>featured artists.</em></h2><p>Explore artists who have been reviewed and approved by D’Rimèl Productions.</p></div>
+      {artistsLoading ? <div className="artist-roster__state">Loading approved artist profiles…</div> : artistsError ? <div className="artist-roster__state artist-roster__state--error">{artistsError}</div> : artists.length === 0 ? <div className="artist-roster__empty"><Music2 size={34} strokeWidth={1} /><div><h3>The catalogue is being curated.</h3><p>Approved artist profiles will appear here as they become available. For current recommendations and booking enquiries, contact our team.</p><ButtonLink path="/contact">Request the artist catalogue</ButtonLink></div></div> :
+      <div className="artist-profile-grid">{artists.map((artist) => {
+        const name = artist.stage_name?.trim() || 'D’Rimèl Artist';
+        const role = [artist.primary_instrument, artist.creative_role, artist.other_roles].filter(Boolean).join(' • ');
+        const location = [artist.city, artist.state, artist.country].filter(Boolean).join(', ');
+        const links = publicArtistLinks(artist.portfolio_links);
+        return <article className="artist-profile-card" key={artist.id}>
+          {artist.stage_cover_url ? <img className="artist-profile-card__image" src={artist.stage_cover_url} alt={name} loading="lazy" /> : <div className="artist-profile-card__placeholder"><Music2 size={38} strokeWidth={1} /></div>}
+          <div className="artist-profile-card__body"><span className="eyebrow">{role || 'Featured artist'}</span><h3>{name}</h3>
+            {location && <p className="artist-profile-card__location">{location}</p>}
+            {artist.experience_years ? <p className="artist-profile-card__experience">{artist.experience_years} years of experience</p> : null}
+            {artist.other_instruments && <p className="artist-profile-card__instruments">{artist.other_instruments}</p>}
+            {artist.genres?.length ? <div className="artist-profile-card__tags">{artist.genres.map((genre) => <span key={genre}>{genre}</span>)}</div> : null}
+            {artist.bio && <p className="artist-profile-card__bio">{artist.bio}</p>}
+            <div className="artist-profile-card__links">{artist.website && <a href={artist.website} target="_blank" rel="noreferrer">Website <ArrowUpRight size={14} /></a>}{artist.social_media_link && <a href={artist.social_media_link} target="_blank" rel="noreferrer">Social profile <ArrowUpRight size={14} /></a>}{links.map((link, index) => <a key={link + index} href={/^https?:\/\//i.test(link) ? link : 'https://' + link} target="_blank" rel="noreferrer">Portfolio {index + 1} <ArrowUpRight size={14} /></a>)}</div>
+          </div></article>;
+      })}</div>}
     </section>
-
-    <section className="closing-cta">
-      <div>
-        <span className="eyebrow">Corporate & event bookings</span>
-        <h2>Let's find the<br /><em>right sound.</em></h2>
-        <p>Tell us about your audience, venue and occasion. We’ll take it from there.</p>
-        <ButtonLink path="/contact">Discuss an artist booking</ButtonLink>
-      </div>
-    </section>
+    <section className="closing-cta"><div><span className="eyebrow">Corporate & event bookings</span><h2>Let's find the<br /><em>right sound.</em></h2><p>Tell us about your audience, venue and occasion. We’ll take it from there.</p><ButtonLink path="/contact">Discuss an artist booking</ButtonLink></div></section>
   </>;
 }
-
 function ServicesPage() {
   return <><Hero eyebrow="What we make" title="Music, composed with purpose." text="From the first musical idea to the final master, every detail is shaped around feeling, narrative and sound." /><section className="services-section content-shell">{services.map(({ number, title, text, icon: Icon }) => <article className="service-row" key={title}><span className="service-number">{number}</span><Icon className="service-icon" size={27} strokeWidth={1.1} /><h2>{title}</h2><p>{text}</p><ArrowUpRight className="service-arrow" size={21} /></article>)}</section><section className="services-cta content-shell"><span className="eyebrow">Have a brief?</span><h2>Let's find the<br /><em>right frequency.</em></h2><ButtonLink path="/contact">Start a conversation</ButtonLink></section></>;
 }
