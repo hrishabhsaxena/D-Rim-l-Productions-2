@@ -33,7 +33,7 @@ jobs:
 
       - name: Build
         env:
-          VITE_SUPABASE_URL: https://oyeykuxnxypnfogvsavlb.supabase.co
+          VITE_SUPABASE_URL: https://oyeykuxnypnfogvsavlb.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_fFOUE2sayF3mesa_eTtkEw_Wl3NgraC
         run: npm run build
 
