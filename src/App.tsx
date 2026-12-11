@@ -527,7 +527,7 @@ function WorkPage() {
 
 const publicSupabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 
-type PublicArtist = { id: string; stage_name?: string | null; primary_instrument?: string | null; creative_role?: string | null; other_roles?: string | null; other_instruments?: string | null; genres?: string[] | null; city?: string | null; state?: string | null; country?: string | null; experience_years?: number | null; bio?: string | null; portfolio_links?: string | null; website?: string | null; social_media_link?: string | null; stage_cover_url?: string | null; };
+type PublicArtist = { id: string; display_order?: number | null; stage_name?: string | null; primary_instrument?: string | null; creative_role?: string | null; other_roles?: string | null; other_instruments?: string | null; genres?: string[] | null; city?: string | null; state?: string | null; country?: string | null; experience_years?: number | null; bio?: string | null; portfolio_links?: string | null; website?: string | null; social_media_link?: string | null; stage_cover_url?: string | null; };
 
 function publicArtistLinks(value?: string | null) { return value ? value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean) : []; }
 
@@ -545,7 +545,7 @@ function ArtistsPage() {
     let active = true;
     const load = async () => {
       setArtistsLoading(true); setArtistsError('');
-      const { data, error } = await publicSupabase.from('published_artists').select('*').order('stage_name', { ascending: true });
+      const { data, error } = await publicSupabase.from('published_artists').select('*').order('display_order', { ascending: true, nullsFirst: false }).order('stage_name', { ascending: true });
       if (!active) return;
       if (error) { setArtistsError('The artist catalogue is temporarily unavailable. Please contact D’Rimèl Productions for recommendations.'); setArtists([]); }
       else { setArtists((data || []) as PublicArtist[]); }
